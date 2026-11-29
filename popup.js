@@ -58,7 +58,7 @@
     const optedIn = isDomainAllowed(currentDomain);
     els.currentHost.textContent = currentDomain;
     els.toggleSiteBtn.disabled = false;
-    els.toggleSiteBtn.textContent = optedIn ? "✓ Activé ici" : "+ Activer ici";
+    els.toggleSiteBtn.textContent = optedIn ? "Activé" : "Activer";
     els.toggleSiteBtn.classList.toggle("active", optedIn);
   }
 

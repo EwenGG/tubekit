@@ -95,36 +95,41 @@
         .bar {
           display: inline-flex;
           align-items: center;
-          gap: 4px;
-          background: rgba(15, 15, 15, 0.85);
-          color: #fff;
-          font: 600 13px/1 system-ui, -apple-system, sans-serif;
-          padding: 4px 7px;
-          border-radius: 6px;
+          gap: 3px;
+          background: rgba(20, 22, 28, 0.58);
+          box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+          color: #f4f2f8;
+          font: 600 12px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", system-ui, sans-serif;
+          font-variant-numeric: tabular-nums;
+          padding: 4px 8px;
+          border-radius: 999px;
           opacity: ${cfg.controllerOpacity};
-          transition: opacity 0.15s ease;
+          transition: opacity 120ms cubic-bezier(0.22, 1, 0.36, 1);
           user-select: none;
           cursor: default;
         }
-        .bar:hover { opacity: 0.95; }
+        .bar:hover { opacity: 0.96; }
         .bar.hidden { display: none; }
         button {
           background: none;
           border: none;
-          color: #ddd;
+          color: #b3b3be;
           font: inherit;
           cursor: pointer;
-          padding: 0 3px;
+          padding: 2px 4px;
+          border-radius: 999px;
           line-height: 1;
+          transition: color 120ms ease, transform 120ms ease;
         }
-        button:hover { color: #fff; }
-        .val { min-width: 32px; text-align: center; }
+        button:hover { color: #f4f2f8; }
+        button:active { transform: scale(0.94); }
+        .val { min-width: 34px; text-align: center; }
       </style>
       <div class="bar${hidden ? " hidden" : ""}">
-        <button data-act="slower" title="Slower (S)">−</button>
+        <button data-act="slower" title="Ralentir (S)">−</button>
         <span class="val">${formatSpeed(video.playbackRate)}</span>
-        <button data-act="faster" title="Faster (D)">+</button>
-        <button data-act="hide" title="Hide (V)">×</button>
+        <button data-act="faster" title="Accélérer (D)">+</button>
+        <button data-act="hide" title="Masquer (V)">×</button>
       </div>
     `;
 

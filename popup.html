@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="system">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,62 +7,94 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="dot"></span>
-      <h1>TubeKit</h1>
-    </div>
-    <span class="version">v1.1.0</span>
-  </header>
+  <main class="shell">
+    <section class="surface site-card">
+      <div class="site-meta">
+        <span class="kicker">Vitesse vidéo &amp; audio</span>
+        <span class="site-host" id="currentHost">—</span>
+      </div>
+      <button id="toggleSiteBtn" class="btn-pill" disabled>…</button>
+    </section>
 
-  <section class="card site-optin" id="siteOptInCard">
-    <div class="site-info">
-      <span class="site-label">Vitesse vidéo/audio (opt-in)</span>
-      <span class="site-host" id="currentHost">—</span>
-    </div>
-    <button id="toggleSiteBtn" class="site-btn" disabled>…</button>
-  </section>
+    <section class="surface list-card" aria-label="Réglages">
+      <label class="list-row">
+        <span class="row-label">Piste audio originale</span>
+        <span class="switch">
+          <input type="checkbox" id="originalAudio" checked />
+          <span class="track" aria-hidden="true"></span>
+        </span>
+      </label>
 
-  <section class="card toggles">
-    <label class="row">
-      <span>Piste audio originale (YouTube)</span>
-      <input type="checkbox" id="originalAudio" checked />
-    </label>
-    <label class="row">
-      <span>Contrôle vitesse global (vidéo & audio)</span>
-      <input type="checkbox" id="speedEnabled" checked />
-    </label>
-    <label class="row">
-      <span>Masquer le HUD vitesse au démarrage (V)</span>
-      <input type="checkbox" id="startHidden" />
-    </label>
-  </section>
+      <div class="sep" role="separator"></div>
 
-  <section class="card transcript" id="transcriptSection">
-    <div class="section-head">
-      <h2>Transcript YouTube</h2>
-      <select id="trackSelect" disabled></select>
-    </div>
+      <label class="list-row">
+        <span class="row-label">Contrôle vitesse actif</span>
+        <span class="switch">
+          <input type="checkbox" id="speedEnabled" checked />
+          <span class="track" aria-hidden="true"></span>
+        </span>
+      </label>
 
-    <div class="opts">
-      <label><input type="checkbox" id="showTitle" checked /> Titre</label>
-      <label><input type="checkbox" id="paragraphStyle" checked /> Paragraphes</label>
-      <label><input type="checkbox" id="showTimestamps" /> Timestamps</label>
-      <label><input type="checkbox" id="showUrl" /> URL</label>
-    </div>
+      <div class="sep" role="separator"></div>
 
-    <textarea id="preview" readonly placeholder="Ouvre une vidéo YouTube pour charger le transcript..."></textarea>
+      <label class="list-row">
+        <span class="row-label">Masquer le HUD au départ</span>
+        <span class="switch">
+          <input type="checkbox" id="startHidden" />
+          <span class="track" aria-hidden="true"></span>
+        </span>
+      </label>
+    </section>
 
-    <div class="actions">
-      <button id="copyBtn" class="primary" disabled>Copier</button>
-      <button id="downloadBtn" disabled>Télécharger .txt</button>
-    </div>
-    <div id="status" class="status"></div>
-  </section>
+    <section class="surface transcript-card" id="transcriptSection">
+      <div class="card-head">
+        <h2>Transcript</h2>
+        <div class="select-wrap">
+          <select id="trackSelect" aria-label="Langue des sous-titres" disabled></select>
+          <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4.5 6.25L8 9.75L11.5 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
 
-  <footer>
-    <span>S/D ±0.1x · R 1x · G 2x · Z/X ±10s · M/J marqueur · V HUD</span>
-  </footer>
+      <div class="chips" role="group" aria-label="Format du transcript">
+        <label class="chip">
+          <input type="checkbox" id="showTitle" checked />
+          <span>Titre</span>
+        </label>
+        <label class="chip">
+          <input type="checkbox" id="paragraphStyle" checked />
+          <span>Paragraphes</span>
+        </label>
+        <label class="chip">
+          <input type="checkbox" id="showTimestamps" />
+          <span>Temps</span>
+        </label>
+        <label class="chip">
+          <input type="checkbox" id="showUrl" />
+          <span>URL</span>
+        </label>
+      </div>
+
+      <textarea id="preview" readonly placeholder="Ouvre une vidéo YouTube pour charger le transcript…"></textarea>
+
+      <div class="actions">
+        <button id="copyBtn" class="btn primary" disabled>Copier</button>
+        <button id="downloadBtn" class="btn secondary" disabled>Télécharger .txt</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer class="shortcuts" aria-label="Raccourcis clavier">
+      <span><kbd>S</kbd><kbd>D</kbd> ±0.1×</span>
+      <span><kbd>R</kbd> 1×</span>
+      <span><kbd>G</kbd> 2×</span>
+      <span><kbd>Z</kbd><kbd>X</kbd> ±10s</span>
+      <span><kbd>M</kbd><kbd>J</kbd> repère</span>
+      <span><kbd>V</kbd> HUD</span>
+    </footer>
+  </main>
 
   <script src="popup.js"></script>
 </body>
