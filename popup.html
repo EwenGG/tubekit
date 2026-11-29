@@ -12,8 +12,16 @@
       <span class="dot"></span>
       <h1>TubeKit</h1>
     </div>
-    <span class="version">v1.0.0</span>
+    <span class="version">v1.1.0</span>
   </header>
+
+  <section class="card site-optin" id="siteOptInCard">
+    <div class="site-info">
+      <span class="site-label">Vitesse vidéo/audio (opt-in)</span>
+      <span class="site-host" id="currentHost">—</span>
+    </div>
+    <button id="toggleSiteBtn" class="site-btn" disabled>…</button>
+  </section>
 
   <section class="card toggles">
     <label class="row">
@@ -21,7 +29,7 @@
       <input type="checkbox" id="originalAudio" checked />
     </label>
     <label class="row">
-      <span>Contrôle vitesse vidéo (S/D/R/G/Z/X)</span>
+      <span>Contrôle vitesse global (vidéo & audio)</span>
       <input type="checkbox" id="speedEnabled" checked />
     </label>
     <label class="row">

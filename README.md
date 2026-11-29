@@ -4,7 +4,7 @@ Micro-extension Chromium (Manifest V3) ultra-légère et zéro télémétrie qui
 
 1. **YouTube Original Audio Track** — Force automatiquement la piste audio originale sur YouTube via l'API native du lecteur (`#movie_player`), sans ouvrir de menus ni clignoter.
 2. **Copy YouTube Transcript** — Extrait les sous-titres directement depuis YouTube (`json3`), avec aperçu en direct, mise en paragraphes, choix de langue, copie en 1 clic et export `.txt`.
-3. **Video Speed Controller** — Contrôle clavier + HUD discret (Shadow DOM) sur toutes les vidéos HTML5, avec liste noire configurable (`imgur.com`, `teams.microsoft.com`, `meet.google.com`, `localhost:8000`, `aistudio.google.com`).
+3. **Video Speed Controller (Opt-in)** — Contrôle clavier + HUD discret (Shadow DOM) sur tous les lecteurs `<video>` et `<audio>` HTML5. **Opt-in par défaut** : actif uniquement sur `youtube.com` au départ (zéro overhead et zéro HUD sur les autres sites), avec un bouton **« + Activer ici »** en 1 clic dans la popup pour activer n'importe quel site instantanément.
 
 ## Raccourcis clavier (vitesse vidéo)
 

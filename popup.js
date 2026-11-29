@@ -8,10 +8,13 @@
     showTitle: true,
     paragraphStyle: true,
     showTimestamps: false,
-    showUrl: false
+    showUrl: false,
+    allowedSites: ["youtube.com"]
   };
 
   const els = {
+    currentHost: document.getElementById("currentHost"),
+    toggleSiteBtn: document.getElementById("toggleSiteBtn"),
     originalAudio: document.getElementById("originalAudio"),
     speedEnabled: document.getElementById("speedEnabled"),
     startHidden: document.getElementById("startHidden"),
@@ -27,8 +30,37 @@
   };
 
   let activeTabId = null;
+  let currentDomain = null;
+  let allowedSites = ["youtube.com"];
   let videoMeta = null;
   let rawItems = [];
+
+  function normalizeDomain(hostname) {
+    return hostname.toLowerCase().replace(/^www\./, "");
+  }
+
+  function isDomainAllowed(domain) {
+    if (!domain) return false;
+    return allowedSites.some((r) => {
+      const rule = r.trim().toLowerCase();
+      return domain === rule || domain.endsWith("." + rule);
+    });
+  }
+
+  function renderSiteButton() {
+    if (!currentDomain) {
+      els.currentHost.textContent = "Page interne";
+      els.toggleSiteBtn.textContent = "Indisponible";
+      els.toggleSiteBtn.disabled = true;
+      els.toggleSiteBtn.classList.remove("active");
+      return;
+    }
+    const optedIn = isDomainAllowed(currentDomain);
+    els.currentHost.textContent = currentDomain;
+    els.toggleSiteBtn.disabled = false;
+    els.toggleSiteBtn.textContent = optedIn ? "✓ Activé ici" : "+ Activer ici";
+    els.toggleSiteBtn.classList.toggle("active", optedIn);
+  }
 
   function formatTime(ms) {
     const totalSec = Math.floor(ms / 1000);
@@ -58,7 +90,6 @@
         parts.push(`[${formatTime(item.startMs)}] ${item.text}`);
       }
     } else if (paragraph) {
-      // Group into readable paragraphs (~500 chars or sentence boundaries)
       let buf = [];
       let len = 0;
       for (const item of rawItems) {
@@ -107,8 +138,17 @@
     els.status.textContent = `${rawItems.length} segments chargés.`;
   }
 
-  async function initTranscript() {
+  async function initTab() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && tab.url && /^https?:\/\//i.test(tab.url)) {
+      try {
+        currentDomain = normalizeDomain(new URL(tab.url).hostname);
+      } catch {
+        currentDomain = null;
+      }
+    }
+    renderSiteButton();
+
     if (!tab || !tab.url || !tab.url.includes("youtube.com/watch")) {
       els.status.textContent = "Ouvre une vidéo YouTube pour extraire le transcript.";
       return;
@@ -140,22 +180,38 @@
     });
     els.trackSelect.disabled = false;
 
-    // Prefer manual track over ASR if available
     const manualIdx = meta.tracks.findIndex((t) => !t.isAuto);
     if (manualIdx > 0) els.trackSelect.selectedIndex = manualIdx;
 
     await loadTrack(els.trackSelect.value);
   }
 
-  // Bind settings
   chrome.storage.sync.get(DEFAULTS, (stored) => {
+    allowedSites = Array.isArray(stored.allowedSites) ? stored.allowedSites : ["youtube.com"];
     for (const key of Object.keys(DEFAULTS)) {
-      if (els[key]) els[key].checked = stored[key];
+      if (els[key] && typeof stored[key] === "boolean") {
+        els[key].checked = stored[key];
+      }
     }
-    initTranscript();
+    initTab();
   });
 
-  for (const key of Object.keys(DEFAULTS)) {
+  els.toggleSiteBtn.addEventListener("click", () => {
+    if (!currentDomain) return;
+    if (isDomainAllowed(currentDomain)) {
+      allowedSites = allowedSites.filter((r) => {
+        const rule = r.trim().toLowerCase();
+        return !(currentDomain === rule || currentDomain.endsWith("." + rule));
+      });
+    } else {
+      allowedSites = [...new Set([...allowedSites, currentDomain])];
+    }
+    chrome.storage.sync.set({ allowedSites }, () => {
+      renderSiteButton();
+    });
+  });
+
+  for (const key of ["originalAudio", "speedEnabled", "startHidden", "showTitle", "paragraphStyle", "showTimestamps", "showUrl"]) {
     els[key]?.addEventListener("change", () => {
       chrome.storage.sync.set({ [key]: els[key].checked });
       if (["showTitle", "paragraphStyle", "showTimestamps", "showUrl"].includes(key)) {

@@ -8,28 +8,25 @@
     fastSpeed: 2.0,
     speedStep: 0.1,
     seekStep: 10,
-    blacklist: [
-      "imgur.com",
-      "teams.microsoft.com",
-      "meet.google.com",
-      "localhost:8000",
-      "aistudio.google.com"
-    ]
+    allowedSites: ["youtube.com"]
   };
 
   let cfg = { ...DEFAULTS };
+  let active = false;
+  let listenersBound = false;
   let hidden = false;
   let lastNonFastSpeed = 1.0;
   let markerTime = null;
+  let toastEl = null;
+  let toastTimer = null;
   const controllers = new WeakMap();
 
-  function isBlacklisted() {
-    const href = location.href.toLowerCase();
+  function isSiteAllowed() {
     const host = location.hostname.toLowerCase();
-    return (cfg.blacklist || []).some((rule) => {
+    return (cfg.allowedSites || []).some((rule) => {
       const r = rule.trim().toLowerCase();
       if (!r) return false;
-      return host === r || host.endsWith("." + r) || href.includes(r);
+      return host === r || host.endsWith("." + r);
     });
   }
 
@@ -49,6 +46,24 @@
     return v.toFixed(2);
   }
 
+  function showToast(text) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.className = "tubekit-vsc-toast";
+      toastEl.style.cssText =
+        "position:fixed;top:16px;right:16px;z-index:2147483647;background:rgba(15,15,18,0.88);" +
+        "color:#fff;font:600 13px/1 system-ui,-apple-system,sans-serif;padding:7px 11px;" +
+        "border-radius:7px;pointer-events:none;transition:opacity 0.2s ease;opacity:0;";
+      document.documentElement.appendChild(toastEl);
+    }
+    toastEl.textContent = text;
+    toastEl.style.opacity = "1";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      if (toastEl) toastEl.style.opacity = "0";
+    }, 900);
+  }
+
   function getActiveMedia() {
     const medias = Array.from(document.querySelectorAll("video, audio")).filter(
       (m) => m.readyState > 0 || m.currentSrc || m.src
@@ -65,9 +80,7 @@
   }
 
   function attachController(video) {
-    if (controllers.has(video) || video.tagName !== "VIDEO") return;
-    if (isBlacklisted() || !cfg.speedEnabled) return;
-
+    if (!active || controllers.has(video) || video.tagName !== "VIDEO") return;
     const parent = video.parentElement;
     if (!parent) return;
 
@@ -140,11 +153,16 @@
     controllers.set(video, { host, updateUI });
   }
 
+  function detachAllControllers() {
+    document.querySelectorAll(".tubekit-vsc-host").forEach((el) => el.remove());
+  }
+
   function setSpeed(media, speed) {
     const next = clampSpeed(speed);
     media.playbackRate = next;
     const ctrl = controllers.get(media);
     if (ctrl) ctrl.updateUI();
+    else showToast(`${formatSpeed(next)}x`);
   }
 
   function toggleVisibility() {
@@ -156,83 +174,109 @@
   }
 
   function scanVideos() {
-    if (!cfg.speedEnabled || isBlacklisted()) return;
+    if (!active) return;
     document.querySelectorAll("video").forEach((v) => {
       const r = v.getBoundingClientRect();
       if (r.width >= 100 && r.height >= 60) attachController(v);
     });
   }
 
-  document.addEventListener(
-    "keydown",
-    (e) => {
-      if (!cfg.speedEnabled || isBlacklisted()) return;
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (isTypingTarget(e.target)) return;
+  function bindListenersOnce() {
+    if (listenersBound) return;
+    listenersBound = true;
 
-      const media = getActiveMedia();
-      if (!media) return;
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (!active) return;
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        if (isTypingTarget(e.target)) return;
 
-      switch (e.code) {
-        case "KeyV":
-          toggleVisibility();
-          break;
-        case "KeyS":
-          setSpeed(media, media.playbackRate - cfg.speedStep);
-          break;
-        case "KeyD":
-          setSpeed(media, media.playbackRate + cfg.speedStep);
-          break;
-        case "KeyZ":
-          media.currentTime = Math.max(0, media.currentTime - cfg.seekStep);
-          break;
-        case "KeyX":
-          media.currentTime = Math.min(media.duration || Infinity, media.currentTime + cfg.seekStep);
-          break;
-        case "KeyR":
-          setSpeed(media, 1.0);
-          break;
-        case "KeyG":
-          if (Math.abs(media.playbackRate - cfg.fastSpeed) < 0.01) {
-            setSpeed(media, lastNonFastSpeed || 1.0);
-          } else {
-            lastNonFastSpeed = media.playbackRate;
-            setSpeed(media, cfg.fastSpeed);
-          }
-          break;
-        case "KeyM":
-          markerTime = media.currentTime;
-          break;
-        case "KeyJ":
-          if (markerTime !== null) media.currentTime = markerTime;
-          break;
-        default:
-          return;
-      }
-    },
-    true
-  );
+        const media = getActiveMedia();
+        if (!media) return;
 
-  // Attach on play / loadedmetadata (zero heavy MutationObserver polling)
-  document.addEventListener(
-    "play",
-    (e) => {
-      if (e.target && e.target.tagName === "VIDEO") attachController(e.target);
-    },
-    true
-  );
-  document.addEventListener(
-    "loadedmetadata",
-    (e) => {
-      if (e.target && e.target.tagName === "VIDEO") attachController(e.target);
-    },
-    true
-  );
+        switch (e.code) {
+          case "KeyV":
+            toggleVisibility();
+            break;
+          case "KeyS":
+            setSpeed(media, media.playbackRate - cfg.speedStep);
+            break;
+          case "KeyD":
+            setSpeed(media, media.playbackRate + cfg.speedStep);
+            break;
+          case "KeyZ":
+            media.currentTime = Math.max(0, media.currentTime - cfg.seekStep);
+            if (!controllers.has(media)) showToast(`−${cfg.seekStep}s`);
+            break;
+          case "KeyX":
+            media.currentTime = Math.min(
+              media.duration || Infinity,
+              media.currentTime + cfg.seekStep
+            );
+            if (!controllers.has(media)) showToast(`+${cfg.seekStep}s`);
+            break;
+          case "KeyR":
+            setSpeed(media, 1.0);
+            break;
+          case "KeyG":
+            if (Math.abs(media.playbackRate - cfg.fastSpeed) < 0.01) {
+              setSpeed(media, lastNonFastSpeed || 1.0);
+            } else {
+              lastNonFastSpeed = media.playbackRate;
+              setSpeed(media, cfg.fastSpeed);
+            }
+            break;
+          case "KeyM":
+            markerTime = media.currentTime;
+            showToast("Marqueur posé");
+            break;
+          case "KeyJ":
+            if (markerTime !== null) {
+              media.currentTime = markerTime;
+              showToast("Retour marqueur");
+            }
+            break;
+          default:
+            return;
+        }
+      },
+      true
+    );
 
+    document.addEventListener(
+      "play",
+      (e) => {
+        if (active && e.target && e.target.tagName === "VIDEO") attachController(e.target);
+      },
+      true
+    );
+    document.addEventListener(
+      "loadedmetadata",
+      (e) => {
+        if (active && e.target && e.target.tagName === "VIDEO") attachController(e.target);
+      },
+      true
+    );
+  }
+
+  function applyState() {
+    const shouldBeActive = !!cfg.speedEnabled && isSiteAllowed();
+    if (shouldBeActive) {
+      active = true;
+      bindListenersOnce();
+      scanVideos();
+    } else {
+      active = false;
+      detachAllControllers();
+    }
+  }
+
+  // Zero work on non-opted-in sites: only a single storage read at document_idle
   chrome.storage.sync.get(DEFAULTS, (stored) => {
     cfg = { ...DEFAULTS, ...stored };
     hidden = !!cfg.startHidden;
-    scanVideos();
+    applyState();
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -246,6 +290,9 @@
         const ctrl = controllers.get(v);
         if (ctrl) ctrl.updateUI();
       });
+    }
+    if (changes.speedEnabled || changes.allowedSites) {
+      applyState();
     }
   });
 })();
