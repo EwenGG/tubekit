@@ -35,6 +35,7 @@
   let currentDomain = null;
   let allowedSites = ["youtube.com"];
   let videoMeta = null;
+  let tracksList = [];
   let rawItems = [];
 
   function normalizeDomain(hostname) {
@@ -121,21 +122,49 @@
     els.downloadBtn.disabled = !hasText;
   }
 
-  async function loadTrack(baseUrl) {
+  async function fetchTranscript(payload = {}) {
     els.status.textContent = "Chargement du transcript…";
     els.preview.value = "";
     els.copyBtn.disabled = true;
     els.downloadBtn.disabled = true;
 
-    const res = await chrome.tabs.sendMessage(activeTabId, {
-      type: "TUBEKIT_FETCH_TRACK",
-      baseUrl
-    });
-    if (!res || res.error) {
-      els.status.textContent = `Erreur : ${res?.error || "impossible de charger les sous-titres."}`;
+    let res;
+    try {
+      res = await chrome.tabs.sendMessage(activeTabId, {
+        type: "TUBEKIT_FETCH_TRANSCRIPT",
+        ...payload
+      });
+    } catch {
+      els.status.textContent = "Recharge la page YouTube (F5) puis réouvre TubeKit.";
       return;
     }
+
+    if (!res || res.error) {
+      els.status.textContent = res?.error || "Impossible de charger le transcript.";
+      return;
+    }
+
+    videoMeta = { title: res.title, url: res.url, videoId: res.videoId };
+
+    if (Array.isArray(res.tracks) && res.tracks.length > 0 && tracksList.length === 0) {
+      tracksList = res.tracks;
+      els.trackSelect.innerHTML = "";
+      tracksList.forEach((t, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = t.name;
+        if (t.selected) opt.selected = true;
+        els.trackSelect.appendChild(opt);
+      });
+      els.trackSelect.disabled = tracksList.length <= 1;
+    }
+
     rawItems = res.items || [];
+    if (rawItems.length === 0) {
+      els.status.textContent = "Aucun sous-titre disponible pour cette vidéo.";
+      return;
+    }
+
     renderPreview();
     els.status.textContent = `${rawItems.length} segments chargés.`;
   }
@@ -152,40 +181,11 @@
     renderSiteButton();
 
     if (!tab || !tab.url || !tab.url.includes("youtube.com/watch")) {
-      els.status.textContent = "Ouvre une vidéo YouTube pour extraire le transcript.";
+      els.status.textContent = "";
       return;
     }
     activeTabId = tab.id;
-    els.status.textContent = "Recherche des sous-titres…";
-
-    let meta;
-    try {
-      meta = await chrome.tabs.sendMessage(activeTabId, { type: "TUBEKIT_GET_TRANSCRIPT_META" });
-    } catch {
-      els.status.textContent = "Recharge la page YouTube (F5) puis réouvre TubeKit.";
-      return;
-    }
-
-    if (!meta || meta.error || !meta.tracks || meta.tracks.length === 0) {
-      els.status.textContent = meta?.error || "Aucun sous-titre disponible pour cette vidéo.";
-      return;
-    }
-
-    videoMeta = meta;
-    els.trackSelect.innerHTML = "";
-    meta.tracks.forEach((t, idx) => {
-      const opt = document.createElement("option");
-      opt.value = t.baseUrl;
-      opt.textContent = `${t.name}${t.isAuto ? " (auto)" : ""}`;
-      if (idx === 0) opt.selected = true;
-      els.trackSelect.appendChild(opt);
-    });
-    els.trackSelect.disabled = false;
-
-    const manualIdx = meta.tracks.findIndex((t) => !t.isAuto);
-    if (manualIdx > 0) els.trackSelect.selectedIndex = manualIdx;
-
-    await loadTrack(els.trackSelect.value);
+    await fetchTranscript();
   }
 
   chrome.storage.sync.get(DEFAULTS, (stored) => {
@@ -229,14 +229,20 @@
   }
 
   els.trackSelect.addEventListener("change", () => {
-    if (els.trackSelect.value) loadTrack(els.trackSelect.value);
+    const idx = Number(els.trackSelect.value);
+    const track = tracksList[idx];
+    if (!track) return;
+    fetchTranscript({
+      params: track.params || null,
+      baseUrl: track.baseUrl || null
+    });
   });
 
   els.copyBtn.addEventListener("click", async () => {
     const text = els.preview.value;
     if (!text) return;
     await navigator.clipboard.writeText(text);
-    els.status.textContent = "Copié dans le presse-papiers !";
+    els.status.textContent = "Copié dans le presse-papiers.";
   });
 
   els.downloadBtn.addEventListener("click", () => {
@@ -253,6 +259,6 @@
     a.download = `${safeName || "transcript"}.txt`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    els.status.textContent = "Fichier .txt téléchargé !";
+    els.status.textContent = "Fichier .txt téléchargé.";
   });
 })();
