@@ -15,6 +15,8 @@
   const els = {
     currentHost: document.getElementById("currentHost"),
     toggleSiteBtn: document.getElementById("toggleSiteBtn"),
+    infoBtn: document.getElementById("infoBtn"),
+    shortcutsPanel: document.getElementById("shortcutsPanel"),
     originalAudio: document.getElementById("originalAudio"),
     speedEnabled: document.getElementById("speedEnabled"),
     startHidden: document.getElementById("startHidden"),
@@ -194,6 +196,12 @@
       }
     }
     initTab();
+  });
+
+  els.infoBtn.addEventListener("click", () => {
+    const isOpen = !els.shortcutsPanel.hidden;
+    els.shortcutsPanel.hidden = isOpen;
+    els.infoBtn.setAttribute("aria-expanded", String(!isOpen));
   });
 
   els.toggleSiteBtn.addEventListener("click", () => {

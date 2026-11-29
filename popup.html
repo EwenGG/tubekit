@@ -7,38 +7,59 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <main class="shell">
-    <section class="surface site-card">
-      <div class="site-meta">
-        <span class="kicker">Vitesse vidéo &amp; audio</span>
+  <main class="panel">
+    <!-- En-tête unique : domaine + opt-in + bouton info raccourcis -->
+    <header class="head">
+      <div class="head-text">
         <span class="site-host" id="currentHost">—</span>
+        <span class="sub">Vitesse vidéo &amp; audio</span>
       </div>
-      <button id="toggleSiteBtn" class="btn-pill" disabled>…</button>
+      <div class="head-actions">
+        <button id="toggleSiteBtn" class="pill-btn" disabled>…</button>
+        <button id="infoBtn" class="icon-btn" type="button" aria-label="Raccourcis clavier" aria-expanded="false" title="Raccourcis clavier">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 9.2V13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="10" cy="6.6" r="0.9" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Panneau raccourcis dépliable via le bouton i -->
+    <section id="shortcutsPanel" class="shortcuts-sheet" hidden aria-label="Raccourcis clavier">
+      <div class="shortcut-grid">
+        <span><kbd>S</kbd><kbd>D</kbd> ±0.1×</span>
+        <span><kbd>R</kbd> 1×</span>
+        <span><kbd>G</kbd> 2×</span>
+        <span><kbd>Z</kbd><kbd>X</kbd> ±10s</span>
+        <span><kbd>M</kbd><kbd>J</kbd> repère</span>
+        <span><kbd>V</kbd> HUD</span>
+      </div>
     </section>
 
-    <section class="surface list-card" aria-label="Réglages">
-      <label class="list-row">
-        <span class="row-label">Piste audio originale</span>
+    <div class="divider" role="separator"></div>
+
+    <!-- Réglages en lignes directes (zéro carte) -->
+    <section class="settings" aria-label="Réglages">
+      <label class="row">
+        <span>Piste audio originale</span>
         <span class="switch">
           <input type="checkbox" id="originalAudio" checked />
           <span class="track" aria-hidden="true"></span>
         </span>
       </label>
 
-      <div class="sep" role="separator"></div>
-
-      <label class="list-row">
-        <span class="row-label">Contrôle vitesse actif</span>
+      <label class="row">
+        <span>Contrôle vitesse actif</span>
         <span class="switch">
           <input type="checkbox" id="speedEnabled" checked />
           <span class="track" aria-hidden="true"></span>
         </span>
       </label>
 
-      <div class="sep" role="separator"></div>
-
-      <label class="list-row">
-        <span class="row-label">Masquer le HUD au départ</span>
+      <label class="row">
+        <span>Masquer le HUD au départ</span>
         <span class="switch">
           <input type="checkbox" id="startHidden" />
           <span class="track" aria-hidden="true"></span>
@@ -46,8 +67,11 @@
       </label>
     </section>
 
-    <section class="surface transcript-card" id="transcriptSection">
-      <div class="card-head">
+    <div class="divider" role="separator"></div>
+
+    <!-- Section Transcript fluide -->
+    <section class="transcript" id="transcriptSection">
+      <div class="sec-head">
         <h2>Transcript</h2>
         <div class="select-wrap">
           <select id="trackSelect" aria-label="Langue des sous-titres" disabled></select>
@@ -85,15 +109,6 @@
 
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
-
-    <footer class="shortcuts" aria-label="Raccourcis clavier">
-      <span><kbd>S</kbd><kbd>D</kbd> ±0.1×</span>
-      <span><kbd>R</kbd> 1×</span>
-      <span><kbd>G</kbd> 2×</span>
-      <span><kbd>Z</kbd><kbd>X</kbd> ±10s</span>
-      <span><kbd>M</kbd><kbd>J</kbd> repère</span>
-      <span><kbd>V</kbd> HUD</span>
-    </footer>
   </main>
 
   <script src="popup.js"></script>

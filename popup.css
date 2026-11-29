@@ -1,10 +1,9 @@
-/* Design System v2 — Socle commun Atlas (tokens.css) */
+/* Design System v2 — Socle commun Atlas (surface unique, zéro empilement de boîtes) */
 :root {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: "SF Pro Display", "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  --radius-sm: 10px;
   --radius-md: 14px;
   --radius-pill: 999px;
 
@@ -23,20 +22,18 @@
 :root[data-theme="dark"],
 :root[data-theme="system"] {
   color-scheme: dark;
-  --bg: #121216;
-  --surface: #1c1c22;
-  --surface-2: #26262e;
+  --surface: #18181e;
+  --surface-2: #24242c;
 
   --ink-1: #f4f2f8;
   --ink-2: #b3b3be;
-  --ink-3: #94949f;
-  --line: rgba(255, 255, 255, 0.10);
+  --ink-3: #8e8e9a;
+  --line: rgba(255, 255, 255, 0.09);
 
-  --hover: rgba(255, 255, 255, 0.07);
+  --hover: rgba(255, 255, 255, 0.06);
   --press: rgba(255, 255, 255, 0.12);
   --chip: rgba(255, 255, 255, 0.08);
-  --chosen: #383842;
-  --focus-bg: rgba(244, 242, 248, 0.18);
+  --focus-bg: rgba(244, 242, 248, 0.16);
 
   --accent: #7c4dff;
   --on-accent: #ffffff;
@@ -50,20 +47,18 @@
   :root[data-theme="system"],
   :root:not([data-theme]) {
     color-scheme: light;
-    --bg: #f4f4f7;
     --surface: #ffffff;
-    --surface-2: #ececf1;
+    --surface-2: #f1f1f5;
 
     --ink-1: #14141a;
     --ink-2: #555560;
-    --ink-3: #666671;
-    --line: rgba(18, 18, 24, 0.10);
+    --ink-3: #6e6e7a;
+    --line: rgba(18, 18, 24, 0.09);
 
-    --hover: rgba(18, 18, 24, 0.05);
-    --press: rgba(18, 18, 24, 0.10);
+    --hover: rgba(18, 18, 24, 0.045);
+    --press: rgba(18, 18, 24, 0.09);
     --chip: rgba(18, 18, 24, 0.06);
-    --chosen: #ffffff;
-    --focus-bg: rgba(20, 20, 26, 0.12);
+    --focus-bg: rgba(20, 20, 26, 0.11);
 
     --accent: #6d3df0;
     --on-accent: #ffffff;
@@ -80,61 +75,64 @@
 }
 
 body {
-  width: 348px;
-  background: var(--bg);
+  width: 344px;
+  background: var(--surface);
   color: var(--ink-1);
   font: 400 0.875rem/1.4 var(--font-sans);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
-.shell {
+.panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
+  padding: 14px 16px 14px;
+  gap: 12px;
 }
 
-/* Surfaces posées opaques — zéro bordure */
-.surface {
-  background: var(--surface);
-  border-radius: var(--radius-md);
+.divider {
+  height: var(--hairline);
+  background: var(--line);
 }
 
-/* Opt-in site courant */
-.site-card {
+/* En-tête directe (pas de boîte autour) */
+.head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 10px;
 }
 
-.site-meta {
+.head-text {
   display: flex;
   flex-direction: column;
-  gap: 1px;
   min-width: 0;
-}
-
-.kicker {
-  font-size: 0.75rem;
-  color: var(--ink-3);
 }
 
 .site-host {
   font-family: var(--font-display);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   color: var(--ink-1);
-  letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.btn-pill {
+.sub {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
+}
+
+.pill-btn {
   border: none;
   border-radius: var(--radius-pill);
   padding: 7px 13px;
@@ -148,65 +146,88 @@ body {
               opacity var(--dur-fast) var(--ease-out);
 }
 
-.btn-pill:hover:not(:disabled) {
-  background: var(--press);
+.pill-btn:hover:not(:disabled) { background: var(--press); }
+.pill-btn:active:not(:disabled) { transform: scale(0.97); }
+.pill-btn:focus-visible { outline: none; background: var(--focus-bg); }
+.pill-btn.active { background: var(--ok-soft); color: var(--ok); }
+.pill-btn:disabled { opacity: 0.42; cursor: default; }
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
 }
 
-.btn-pill:active:not(:disabled) {
-  transform: scale(0.97);
+.icon-btn svg {
+  width: 17px;
+  height: 17px;
 }
 
-.btn-pill:focus-visible {
-  outline: none;
-  background: var(--focus-bg);
+.icon-btn:hover { background: var(--hover); color: var(--ink-1); }
+.icon-btn[aria-expanded="true"] { background: var(--surface-2); color: var(--accent-ink); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn:focus-visible { outline: none; background: var(--focus-bg); }
+
+/* Raccourcis masqués dans le bouton i */
+.shortcuts-sheet {
+  background: var(--surface-2);
+  border-radius: var(--radius-md);
+  padding: 9px 11px;
 }
 
-.btn-pill.active {
-  background: var(--ok-soft);
-  color: var(--ok);
+.shortcut-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--ink-2);
 }
 
-.btn-pill:disabled {
-  opacity: 0.45;
-  cursor: default;
+.shortcut-grid span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
-/* Liste de réglages + interrupteurs maison */
-.list-card {
-  padding: 4px 0;
+.shortcut-grid kbd {
+  font: 600 0.6875rem/1 var(--font-mono);
+  color: var(--ink-1);
+  background: var(--surface);
+  padding: 3px 6px;
+  border-radius: 6px;
 }
 
-.list-row {
+/* Lignes de réglages directes */
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: -2px -6px;
+}
+
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
+  padding: 7px 6px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out);
 }
 
-.list-row:first-child {
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-}
-
-.list-row:last-child {
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-}
-
-.list-row:hover {
+.row:hover {
   background: var(--hover);
-}
-
-.row-label {
-  font-size: 0.875rem;
-  color: var(--ink-1);
-}
-
-.sep {
-  height: var(--hairline);
-  background: var(--line);
-  margin: 0 14px;
 }
 
 .switch {
@@ -248,27 +269,18 @@ body {
   transition: transform var(--dur-ui) var(--ease-out);
 }
 
-.switch input:checked + .track {
-  background: var(--accent);
-}
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { transform: translateX(16px); }
+.switch input:focus-visible + .track { background: var(--focus-bg); }
 
-.switch input:checked + .track::after {
-  transform: translateX(16px);
-}
-
-.switch input:focus-visible + .track {
-  background: var(--focus-bg);
-}
-
-/* Carte Transcript */
-.transcript-card {
-  padding: 12px 14px;
+/* Transcript */
+.transcript {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.card-head {
+.sec-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -278,8 +290,8 @@ body {
 h2 {
   font-family: var(--font-display);
   font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   color: var(--ink-1);
 }
 
@@ -294,41 +306,30 @@ h2 {
   appearance: none;
   width: 100%;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--ink-1);
   font: 500 0.75rem/1.2 var(--font-sans);
-  padding: 6px 26px 6px 10px;
+  padding: 6px 26px 6px 12px;
   cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   transition: background var(--dur-fast) var(--ease-out);
 }
 
-.select-wrap select:hover:not(:disabled) {
-  background: var(--press);
-}
-
-.select-wrap select:focus-visible {
-  outline: none;
-  background: var(--focus-bg);
-}
-
-.select-wrap select:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
+.select-wrap select:hover:not(:disabled) { background: var(--press); }
+.select-wrap select:focus-visible { outline: none; background: var(--focus-bg); }
+.select-wrap select:disabled { opacity: 0.42; cursor: default; }
 
 .select-wrap .chev {
   position: absolute;
-  right: 7px;
-  width: 14px;
-  height: 14px;
+  right: 9px;
+  width: 13px;
+  height: 13px;
   color: var(--ink-3);
   pointer-events: none;
 }
 
-/* Puces de format (contrôles maison) */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -351,7 +352,7 @@ h2 {
 .chip span {
   display: inline-flex;
   align-items: center;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--ink-2);
@@ -363,46 +364,30 @@ h2 {
               transform var(--dur-fast) var(--ease-out);
 }
 
-.chip:hover span {
-  color: var(--ink-1);
-}
-
-.chip:active span {
-  transform: scale(0.97);
-}
-
+.chip:hover span { color: var(--ink-1); }
+.chip:active span { transform: scale(0.97); }
 .chip input:checked + span {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--accent-ink);
   font-weight: 600;
 }
+.chip input:focus-visible + span { background: var(--focus-bg); }
 
-.chip input:focus-visible + span {
-  background: var(--focus-bg);
-}
-
-/* Zone d'aperçu imbriquée (rayon concentrique = 14 - 4 = 10px) */
 textarea {
   width: 100%;
-  height: 124px;
+  height: 118px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   color: var(--ink-1);
-  padding: 10px;
+  padding: 11px 12px;
   font: 400 0.75rem/1.45 var(--font-mono);
   resize: vertical;
 }
 
-textarea::placeholder {
-  color: var(--ink-3);
-}
+textarea::placeholder { color: var(--ink-3); }
+textarea:focus { outline: none; }
 
-textarea:focus {
-  outline: none;
-}
-
-/* Boutons : 1 seul bouton principal plein par zone */
 .actions {
   display: flex;
   gap: 8px;
@@ -411,8 +396,8 @@ textarea:focus {
 .btn {
   flex: 1;
   border: none;
-  border-radius: var(--radius-sm);
-  padding: 9px 12px;
+  border-radius: var(--radius-pill);
+  padding: 9px 14px;
   font: 600 0.8125rem/1 var(--font-sans);
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out),
@@ -421,76 +406,24 @@ textarea:focus {
               opacity var(--dur-fast) var(--ease-out);
 }
 
-.btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.btn:focus-visible {
-  outline: none;
-  background: var(--focus-bg);
-}
-
-.btn.primary {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.btn.primary:hover:not(:disabled) {
-  filter: brightness(1.07);
-}
-
-.btn.secondary {
-  background: var(--surface-2);
-  color: var(--ink-1);
-}
-
-.btn.secondary:hover:not(:disabled) {
-  background: var(--press);
-}
-
-.btn:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:focus-visible { outline: none; background: var(--focus-bg); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.07); }
+.btn.secondary { background: var(--surface-2); color: var(--ink-1); }
+.btn.secondary:hover:not(:disabled) { background: var(--press); }
+.btn:disabled { opacity: 0.42; cursor: default; }
 
 .status {
   font-size: 0.75rem;
   color: var(--ink-3);
-  min-height: 1em;
 }
 
-/* Pied de page raccourcis */
-.shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 10px;
-  padding: 2px 4px 0;
-  font-size: 0.75rem;
-  color: var(--ink-3);
-}
-
-.shortcuts span {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.shortcuts kbd {
-  font: 500 0.6875rem/1 var(--font-mono);
-  color: var(--ink-2);
-  background: var(--chip);
-  padding: 2px 5px;
-  border-radius: 5px;
+.status:empty {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition-duration: 0ms !important;
-  }
-  .btn:active,
-  .btn-pill:active,
-  .chip:active span {
-    transform: none !important;
-  }
+  * { transition-duration: 0ms !important; }
+  .btn:active, .pill-btn:active, .icon-btn:active, .chip:active span { transform: none !important; }
 }
