@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TubeKit</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>TubeKit</h1>
+    </div>
+    <span class="version">v1.0.0</span>
+  </header>
+
+  <section class="card toggles">
+    <label class="row">
+      <span>Piste audio originale (YouTube)</span>
+      <input type="checkbox" id="originalAudio" checked />
+    </label>
+    <label class="row">
+      <span>Contrôle vitesse vidéo (S/D/R/G/Z/X)</span>
+      <input type="checkbox" id="speedEnabled" checked />
+    </label>
+    <label class="row">
+      <span>Masquer le HUD vitesse au démarrage (V)</span>
+      <input type="checkbox" id="startHidden" />
+    </label>
+  </section>
+
+  <section class="card transcript" id="transcriptSection">
+    <div class="section-head">
+      <h2>Transcript YouTube</h2>
+      <select id="trackSelect" disabled></select>
+    </div>
+
+    <div class="opts">
+      <label><input type="checkbox" id="showTitle" checked /> Titre</label>
+      <label><input type="checkbox" id="paragraphStyle" checked /> Paragraphes</label>
+      <label><input type="checkbox" id="showTimestamps" /> Timestamps</label>
+      <label><input type="checkbox" id="showUrl" /> URL</label>
+    </div>
+
+    <textarea id="preview" readonly placeholder="Ouvre une vidéo YouTube pour charger le transcript..."></textarea>
+
+    <div class="actions">
+      <button id="copyBtn" class="primary" disabled>Copier</button>
+      <button id="downloadBtn" disabled>Télécharger .txt</button>
+    </div>
+    <div id="status" class="status"></div>
+  </section>
+
+  <footer>
+    <span>S/D ±0.1x · R 1x · G 2x · Z/X ±10s · M/J marqueur · V HUD</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
